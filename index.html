@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>رأس السنة — جنان</title>
+  <style>
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#120914;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px}
+    .card{width:100%;max-width:460px;background:#1f1024;border:1px solid #3c1f46;border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+    h1,h2{margin:0 0 10px;font-size:21px}
+    p{margin:0 0 14px;color:#e7d8ec;line-height:1.6}
+    .opts{display:grid;gap:8px;margin-bottom:12px}
+    button{width:100%;padding:12px 14px;border-radius:12px;border:0;background:#ff4d8d;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+    button.sec{background:#341b3d}
+    .fb{padding:12px;border-radius:12px;margin:10px 0 14px;font-weight:700;display:none}
+    .ok{background:#153b2b;color:#8ef5c2;border:1px solid #2b7a57}
+    .bad{background:#471824;color:#ff9ab2;border:1px solid #96324b}
+    .photo{width:100%;max-height:340px;object-fit:cover;border-radius:14px;margin:10px 0;display:block}
+    .heart-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:12px 0}
+    .heart-svg{width:320px;max-width:100%;height:auto;animation:beat 1.6s ease-in-out infinite;filter:drop-shadow(0 12px 28px rgba(255,77,141,.45))}
+    @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .row button{flex:1}
+    .hint{font-size:13px;color:#ffd0e2;background:#2c1434;border:1px dashed #7a3562;padding:10px;border-radius:12px;margin:8px 0 12px}
+  </style>
+</head>
+<body>
+  <div class="card" id="app"></div>
+  <script>
+    const PHOTO_CANDIDATES = ["lana.jpg", "lana.png", "lana.jpeg", "lana.webp", "lana.pn"];
+
+    const Q = [
+      { q:"متى أول تاريخ اعترفنا لبعض بحب بعض يا جنان؟", opts:["11/9/2026","1/9/2026","22/5/2026","11/11/2026"], ans:0,
+        ok:"صح ✅ يا جنان! ذاكرتك شغالة وبتجنني، كملي بنفس القوة.",
+        bad:"غلط ❌ وين راحت الذاكرة يا جنان؟ التاريخ كان 11/9/2026، ركزي شوي!" },
+      { q:"إحنا محتارين نسافر وين مع بالي وإسطنبول؟", opts:["تايلاند","المالديف","اليابان","ماليزيا"], ans:0,
+        ok:"صح ✅ تايلاند بالصدارة! رحلة العمر إلك يا جنان.",
+        bad:"غلط ❌ لا يا جنان، الجواب تايلاند! شدي حيلك بالسؤال الجاي." },
+      { q:"كم ولد حابين نجيب إن شاء الله؟", opts:["2","1","4","5"], ans:0,
+        ok:"صح ✅ اثنين يا جنان، رقم مرتب وعلى قدنا.",
+        bad:"غلط ❌ شو هالمبالغة يا جنان؟ الجواب 2، اصحي!" },
+      { q:"شو أسماء أولادنا؟", opts:["آدم وجنان","آدم ولنا","عمر وجنان","آدم ونور"], ans:0,
+        ok:"صح ✅ آدم وجنان! أحلى اسمين بالدنيا يا جنان.",
+        bad:"غلط ❌ ركزي بالكسرة والفتحة يا جنان، الجواب آدم وجنان!" },
+      { q:"سؤال زنخ: شو أكثر أكلة أنا بحبها؟ (بدي أشوفك عارفة)", opts:["مقلوبة","منسف","شاورما","بيتزا"], ans:0,
+        ok:"صح ✅ مقلوبة! أثبتي إنك فاهمتني يا جنان.",
+        bad:"غلط ❌ حكيتلك زنخ ورسبتي فيه يا جنان! الجواب مقلوبة." }
+    ];
+    let i=0, score=0, candidateIdx=0, customPhoto="";
+    const app=document.getElementById("app");
+
+    function renderQ(){
+      const item=Q[i];
+      app.innerHTML=`
+        <p style="opacity:.8">سؤال ${i+1} من ${Q.length} — النتيجة: ${score}</p>
+        <h2>${item.q}</h2>
+        <div class="opts">${item.opts.map((o,idx)=>`<button class="sec" onclick="pick(${idx})">${o}</button>`).join("")}</div>
+        <div id="fb" class="fb"></div>
+        <button id="nextBtn" style="display:none" onclick="nextQ()">التالي</button>
+      `;
+    }
+    window.pick=(idx)=>{
+      const item=Q[i], fb=document.getElementById("fb");
+      const ok=idx===item.ans;
+      if(ok) score++;
+      fb.className="fb "+(ok?"ok":"bad");
+      fb.textContent=ok?item.ok:item.bad;
+      fb.style.display="block";
+      document.getElementById("nextBtn").style.display="block";
+    };
+    window.nextQ=()=>{ i++; i<Q.length?renderQ():renderTease(); };
+
+    function renderTease(){
+      app.innerHTML=`
+        <h2>لحظة شوي يا جنان…</h2>
+        <p>اكبسي هون، لأ استني… بدنا نكبس هون قبل ما نكمل.</p>
+        <div class="row">
+          <button class="sec" onclick="renderTease()">اكبسي هون</button>
+          <button onclick="renderReveal()">بدنا نكبس هون</button>
+        </div>
+      `;
+    }
+    function renderReveal(){
+      candidateIdx = 0;
+      const initialSrc = customPhoto || PHOTO_CANDIDATES[0];
+      app.innerHTML=`
+        <h2>أجمل أنثى في العالم ♥</h2>
+        <img id="img" class="photo" src="${initialSrc}" alt="أجمل أنثى في العالم" onerror="tryNextPhoto(this)" />
+        <p id="photoMsg" style="text-align:center;font-weight:bold;color:#ff4d8d;margin-top:8px">هي جنان وبدون أي نقاش! 😍</p>
+        <div class="hint" id="photoDiag" style="display:none"></div>
+        <button onclick="renderHeart()">شوفي القلب والكلمات</button>
+      `;
+    }
+    window.tryNextPhoto=(imgEl)=>{
+      if(customPhoto) return;
+      candidateIdx++;
+      if(candidateIdx < PHOTO_CANDIDATES.length){
+        imgEl.src = PHOTO_CANDIDATES[candidateIdx];
+      }else{
+        imgEl.style.display = "none";
+        document.getElementById("photoMsg").textContent = "الصورة ما انوجدت بنفس المجلد مع index.html";
+        const diag = document.getElementById("photoDiag");
+        diag.style.display = "block";
+        diag.textContent = "تأكد إن اسمها lana.jpg (مش lana.pn أو lana.jpg.jpg) وإنك رفعتها داخل نفس مجلد lana-card على Netlify.";
+      }
+    };
+    function renderHeart(){
+      app.innerHTML=`
+        <h2>♥ جنان ♥</h2>
+        <div class="heart-wrap">
+          <svg class="heart-svg" viewBox="0 0 400 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="قلب جنان">
+            <defs>
+              <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff6aa2"/>
+                <stop offset="55%" stop-color="#ff2e79"/>
+                <stop offset="100%" stop-color="#b51754"/>
+              </linearGradient>
+            </defs>
+            <path d="M200 332 C200 332 34 226 34 114 C34 56 79 18 131 18 C165 18 189 37 200 61 C211 37 235 18 269 18 C321 18 366 56 366 114 C366 226 200 332 200 332 Z" fill="url(#hg)" stroke="#ffd0e2" stroke-width="4"/>
+            <text x="200" y="128" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">جنان ♥ جنان</text>
+            <text x="200" y="168" text-anchor="middle" fill="#ffeaf2" font-size="18" font-weight="700">آدم • جنان</text>
+            <text x="200" y="202" text-anchor="middle" fill="#ffeaf2" font-size="16" font-weight="600">بالي • إسطنبول • تايلاند</text>
+            <text x="200" y="236" text-anchor="middle" fill="#ffd9e8" font-size="16" font-weight="600">مقلوبة • 11/9/2026</text>
+          </svg>
+        </div>
+        <button onclick="renderFinal()">اقرأي رسالة رأس السنة</button>
+      `;
+    }
+    function renderFinal(){
+      app.innerHTML=`
+        <h2>كل عام وأنتِ بخير يا جنان</h2>
+        <p style="font-size:16px;line-height:1.8">
+          جبتي ${score} من ${Q.length} في الاختبار يا جنان!<br><br>
+          كل سنة وأنتِ أحلى وأغلى إنسانة بقلبي. الله يجمعنا سوا على خير ونحقق كل أحلامنا، ونسافر لبالي وإسطنبول وتايلاند، وتصيري أم آدم وجنان يا رب.<br><br>
+          سنة سعيدة عليكي يا روحي، من ليث بكل الحب ♥
+        </p>
+        <button class="sec" onclick="i=0;score=0;renderQ()">إعادة من البداية</button>
+      `;
+    }
+    renderQ();
+  </script>
+</body>
+</html>
